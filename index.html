@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clásico de los Lunes – Grupos + Eliminación (Torneo 4.0)</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#101826;
+      --panel2:#0f1724;
+      --text:#eaf2ff;
+      --muted:#9fb0c8;
+      --green:#39ff88;
+      --red:#ff4d6d;
+      --line:rgba(255,255,255,.08);
+      --shadow: 0 14px 38px rgba(0,0,0,.45);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1100px 600px at 20% -10%, rgba(57,255,136,.18), transparent 55%),
+                  radial-gradient(900px 500px at 90% 0%, rgba(255,77,109,.12), transparent 45%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding:22px 16px 10px;
+      position:sticky; top:0;
+      background: linear-gradient(to bottom, rgba(11,15,20,.92), rgba(11,15,20,.65), rgba(11,15,20,0));
+      backdrop-filter: blur(10px);
+      z-index: 20;
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    .topbar{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .badge{
+      width:44px;height:44px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(57,255,136,.22), rgba(57,255,136,.05));
+      border:1px solid rgba(57,255,136,.35);
+      display:grid;place-items:center;
+      box-shadow: var(--shadow);
+      flex:0 0 auto;
+    }
+    .badge span{font-size:22px}
+    h1{margin:0;font-size:18px;letter-spacing:.3px}
+    .sub{margin:2px 0 0;color:var(--muted);font-size:12.8px}
+    .pillrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{
+      padding:8px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(16,24,38,.72);
+      font-size:12px;color:var(--muted);
+      display:flex;gap:8px;align-items:center;
+    }
+    .pill b{color:var(--text);font-weight:650}
+    main{padding:10px 16px 34px}
+    .grid{display:grid;gap:14px;grid-template-columns:1fr}
+    @media(min-width:960px){ .grid{grid-template-columns: 1.1fr .9fr} }
+    .card{
+      background: linear-gradient(180deg, rgba(16,24,38,.85), rgba(16,24,38,.62));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .card .hd h2{margin:0;font-size:14px;letter-spacing:.3px}
+    .card .hd .hint{color:var(--muted);font-size:12px}
+    .card .bd{padding:14px}
+    .pairs{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    @media(min-width:560px){ .pairs{grid-template-columns: 1fr 1fr} }
+    .pair{
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(15,23,36,.65);
+      display:flex;gap:10px;align-items:center;justify-content:space-between;
+    }
+    .pnum{
+      width:34px;height:34px;border-radius:12px;
+      display:grid;place-items:center;
+      border:1px solid rgba(57,255,136,.35);
+      color:var(--green);
+      background: rgba(57,255,136,.08);
+      font-weight:750; flex:0 0 auto;
+    }
+    .names{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .names b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .names span{font-size:12px;color:var(--muted)}
+    .tag{
+      font-size:11px;padding:6px 9px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      flex:0 0 auto; white-space:nowrap;
+    }
+    .tag.green{border-color: rgba(57,255,136,.35); color: var(--green)}
+    .tag.red{border-color: rgba(255,77,109,.35); color: var(--red)}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+    button{
+      appearance:none;border:none;cursor:pointer;
+      border-radius: 12px;
+      padding:10px 12px;
+      background: rgba(57,255,136,.12);
+      color: var(--text);
+      border:1px solid rgba(57,255,136,.35);
+      font-weight:650;
+    }
+    button.secondary{background: rgba(255,255,255,.05);border:1px solid var(--line);color: var(--muted);font-weight:600}
+    button.danger{background: rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.35)}
+    button:active{transform: translateY(1px)}
+    .timer{display:grid;gap:10px}
+    .clock{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding:12px;background: rgba(15,23,36,.65);
+    }
+    .time{
+      font-variant-numeric: tabular-nums;
+      letter-spacing:.8px;
+      font-size:36px;
+      font-weight:800;
+      color: var(--green);
+      line-height:1;
+    }
+    .smallmuted{color:var(--muted);font-size:12px}
+    .progress{height:10px;border-radius:999px;background: rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden}
+    .bar{height:100%;width:0%;background: linear-gradient(90deg, rgba(57,255,136,.9), rgba(57,255,136,.35))}
+    table{
+      width:100%;
+      border-collapse:separate;border-spacing:0;
+      overflow:hidden;border-radius: 14px;
+      border:1px solid var(--line);
+      background: rgba(15,23,36,.65);
+    }
+    th, td{
+      padding:10px 8px;font-size:12px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      text-align:left;vertical-align:middle;
+    }
+    th{color:var(--muted);font-weight:700;background: rgba(255,255,255,.03)}
+    tr:last-child td{border-bottom:none}
+    .mono{font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    .fixture{display:grid;gap:12px}
+    .round{
+      border:1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(15,23,36,.65);
+      overflow:hidden;
+    }
+    .round .rhd{
+      padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.03);
+    }
+    .round .rhd b{font-size:12.8px}
+    .matches{padding:10px 12px; display:grid; gap:10px}
+    .match{
+      display:grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap:8px;align-items:center;
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: 14px;padding:10px;
+      background: rgba(0,0,0,.18);
+    }
+    .team{min-width:0;display:flex;flex-direction:column;gap:2px}
+    .team span{color:var(--muted);font-size:11px}
+    .team b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vs{color:var(--muted);font-weight:800}
+    .score{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+    input[type="number"]{
+      width:62px;padding:8px 8px;border-radius: 10px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: var(--text);outline:none;font-weight:650;
+    }
+    .footnote{color:var(--muted);font-size:12px;line-height:1.35}
+    .kpi{display:flex;gap:10px;flex-wrap:wrap}
+    .kpi .pill{background: rgba(15,23,36,.65)}
+    .glow{box-shadow: 0 0 0 1px rgba(57,255,136,.15), 0 0 24px rgba(57,255,136,.15)}
+    .split{display:grid;gap:12px;grid-template-columns:1fr}
+    @media(min-width:900px){ .split{grid-template-columns: 1fr 1fr} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="badge"><span>🎾</span></div>
+          <div>
+            <h1>Clásico de los Lunes – 5ta</h1>
+            <div class="sub">Formato recomendado: <b>Grupos + Eliminación</b> · Pádel Low Cost</div>
+          </div>
+        </div>
+        <div class="pillrow">
+          <div class="pill"><span>💰</span><b>$5.000</b><span>por jugador</span></div>
+          <div class="pill"><span>👥</span><b>8</b><span>parejas</span></div>
+          <div class="pill"><span>🏟️</span><b>4</b><span>canchas</span></div>
+          <div class="pill"><span>⏱️</span><b>25 min</b><span>por ronda</span></div>
+          <div class="pill"><span>🧮</span><b>15</b><span>partidos total</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="grid">
+        <!-- LEFT: Parejas + Grupos -->
+        <section class="card">
+          <div class="hd">
+            <h2>🔀 Parejas oficiales + Grupos</h2>
+            <div class="btnrow">
+              <button class="secondary" id="reshuffle">🎲 Rehacer grupos (aleatorio)</button>
+              <button class="danger" id="clearAll">🗑️ Borrar resultados</button>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="pairs" id="pairs"></div>
+            <div style="height:12px"></div>
+
+            <div class="split">
+              <div class="card" style="box-shadow:none">
+                <div class="hd" style="border-bottom:1px solid rgba(255,255,255,.06)">
+                  <h2>🅰️ Grupo A</h2>
+                  <div class="hint">4 parejas</div>
+                </div>
+                <div class="bd" id="groupAList" style="padding-top:10px"></div>
+              </div>
+
+              <div class="card" style="box-shadow:none">
+                <div class="hd" style="border-bottom:1px solid rgba(255,255,255,.06)">
+                  <h2>🅱️ Grupo B</h2>
+                  <div class="hint">4 parejas</div>
+                </div>
+                <div class="bd" id="groupBList" style="padding-top:10px"></div>
+              </div>
+            </div>
+
+            <div style="height:10px"></div>
+            <div class="footnote">
+              ✅ Cada pareja juega <b>3 partidos mínimos</b> (fase de grupos).<br/>
+              🏁 Clasifican <b>Top 2</b> de cada grupo a semifinal.
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT: Timer -->
+        <aside class="card">
+          <div class="hd">
+            <h2>⏱️ Temporizador de ronda (25:00)</h2>
+            <div class="hint">3 rondas grupos + semis + final</div>
+          </div>
+          <div class="bd timer">
+            <div class="clock glow">
+              <div>
+                <div class="smallmuted">Etapa / Ronda</div>
+                <div class="mono" style="font-size:14px;font-weight:800" id="roundLabel">Grupos · Ronda 1 / 3</div>
+              </div>
+              <div class="time mono" id="time">25:00</div>
+            </div>
+            <div class="progress"><div class="bar" id="bar"></div></div>
+            <div class="btnrow">
+              <button id="startPause">▶ Iniciar</button>
+              <button class="secondary" id="reset">↺ Reiniciar</button>
+              <button class="secondary" id="nextStage">⏭️ Siguiente</button>
+            </div>
+            <div class="kpi">
+              <div class="pill"><span>📊</span><b id="playedKpi">0</b><span>partidos con score</span></div>
+              <div class="pill"><span>🏆</span><b id="leaderKpi">—</b><span>líder general</span></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- FIXTURE + RANKINGS + PLAYOFF -->
+        <section class="card" style="grid-column:1 / -1;">
+          <div class="hd">
+            <h2>📅 Fixture (Grupos) + 🏁 Playoffs + 📈 Rankings</h2>
+            <div class="hint">Con 4 canchas: cada ronda tiene 4 partidos simultáneos</div>
+          </div>
+          <div class="bd">
+            <div class="fixture" id="groupsFixture"></div>
+
+            <div style="height:14px"></div>
+            <div class="split">
+              <div>
+                <div class="smallmuted" style="margin:4px 0 8px">Ranking Grupo A</div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:46px">#</th>
+                      <th>Pareja</th>
+                      <th class="mono" style="width:70px">PJ</th>
+                      <th class="mono" style="width:70px">PG</th>
+                      <th class="mono" style="width:70px">PP</th>
+                      <th class="mono" style="width:70px">GF</th>
+                      <th class="mono" style="width:70px">GC</th>
+                      <th class="mono" style="width:70px">DG</th>
+                      <th class="mono" style="width:78px">PTS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankA"></tbody>
+                </table>
+              </div>
+              <div>
+                <div class="smallmuted" style="margin:4px 0 8px">Ranking Grupo B</div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width:46px">#</th>
+                      <th>Pareja</th>
+                      <th class="mono" style="width:70px">PJ</th>
+                      <th class="mono" style="width:70px">PG</th>
+                      <th class="mono" style="width:70px">PP</th>
+                      <th class="mono" style="width:70px">GF</th>
+                      <th class="mono" style="width:70px">GC</th>
+                      <th class="mono" style="width:70px">DG</th>
+                      <th class="mono" style="width:78px">PTS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankB"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="height:16px"></div>
+            <div class="fixture" id="playoffs"></div>
+
+            <div style="height:10px"></div>
+            <div class="footnote">
+              <b>Puntos:</b> Victoria = 2, Empate = 1, Derrota = 0 (por games).<br/>
+              <b>Desempate:</b> PTS → DG → GF → ID pareja.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================
+    // Parejas oficiales
+    // =========================
+    const TEAMS = [
+      { id: 1, name: "Leonardo – Juan" },
+      { id: 2, name: "Ricardo – Gustavo" },
+      { id: 3, name: "Erik – Alex" },
+      { id: 4, name: "Juan Carlos – Cristóbal" },
+      { id: 5, name: "Abraham – Sam" },
+      { id: 6, name: "Christian – José Luis" },
+      { id: 7, name: "Alejandro – Manuel" },
+      { id: 8, name: "Micha – Wlady" },
+    ];
+
+    // Render parejas
+    const pairsEl = document.getElementById("pairs");
+    const tags = [
+      ["Drive","Revés"],["Drive","Revés"],["Drive","Revés"],["Revés","Revés"],["Drive","Revés"],["Drive","Revés"],["Drive","Revés"],["Drive","Revés"]
+    ];
+    TEAMS.forEach((t, i) => {
+      const [a,b] = t.name.split(" – ");
+      const div = document.createElement("div");
+      div.className = "pair";
+      div.innerHTML = `
+        <div class="pnum">${t.id}</div>
+        <div class="names">
+          <b>${a}</b>
+          <span>${b}</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span class="tag ${tags[i][0]==="Drive"?"green":"red"}">${tags[i][0]}</span>
+          <span class="tag ${tags[i][1]==="Drive"?"green":"red"}">${tags[i][1]}</span>
+        </div>
+      `;
+      pairsEl.appendChild(div);
+    });
+
+    // =========================
+    // Estado (localStorage)
+    // =========================
+    const SCORE_KEY = "plc_grupos_elim_scores_v1";
+    const GROUP_KEY = "plc_grupos_elim_groups_v1";
+
+    function loadScores(){
+      try{ return JSON.parse(localStorage.getItem(SCORE_KEY)) || {}; }
+      catch(e){ return {}; }
+    }
+    function saveScores(obj){ localStorage.setItem(SCORE_KEY, JSON.stringify(obj)); }
+
+    function loadGroups(){
+      try{
+        const g = JSON.parse(localStorage.getItem(GROUP_KEY));
+        if(g && Array.isArray(g.A) && Array.isArray(g.B) && g.A.length===4 && g.B.length===4) return g;
+      }catch(e){}
+      // default (simple)
+      return {A:[1,2,3,4], B:[5,6,7,8]};
+    }
+    function saveGroups(g){ localStorage.setItem(GROUP_KEY, JSON.stringify(g)); }
+
+    function teamName(id){ return TEAMS.find(t=>t.id===id)?.name || ("Pareja "+id); }
+
+    // =========================
+    // Grupos + fixture 4 equipos => 3 rondas, 2 partidos por ronda
+    // (Round 1) 1-2, 3-4
+    // (Round 2) 1-3, 2-4
+    // (Round 3) 1-4, 2-3
+    // =========================
+    const pattern = [
+      [[0,1],[2,3]],
+      [[0,2],[1,3]],
+      [[0,3],[1,2]],
+    ];
+
+    function buildGroupRounds(groupIds){
+      return pattern.map(round => round.map(([i,j]) => [groupIds[i], groupIds[j]]));
+    }
+
+    function scoreKey(stage, r, m){ return `${stage}_r${r}_m${m}`; }
+
+    // =========================
+    // UI render: grupos
+    // =========================
+    const groupAList = document.getElementById("groupAList");
+    const groupBList = document.getElementById("groupBList");
+    const groupsFixture = document.getElementById("groupsFixture");
+    const playoffsEl = document.getElementById("playoffs");
+
+    let GROUPS = loadGroups(); // {A:[...], B:[...]}
+
+    function renderGroupLists(){
+      const makeList = (ids) => ids.map((id, idx) => `
+        <div class="pair" style="margin-bottom:10px">
+          <div class="pnum">${idx+1}</div>
+          <div class="names"><b>${teamName(id)}</b><span>Pareja ${id}</span></div>
+          <span class="tag">Grupo</span>
+        </div>
+      `).join("");
+
+      groupAList.innerHTML = makeList(GROUPS.A);
+      groupBList.innerHTML = makeList(GROUPS.B);
+    }
+
+    function renderGroupFixture(){
+      const scores = loadScores();
+      groupsFixture.innerHTML = "";
+
+      const roundsA = buildGroupRounds(GROUPS.A);
+      const roundsB = buildGroupRounds(GROUPS.B);
+
+      for(let r=0; r<3; r++){
+        const round = document.createElement("div");
+        round.className = "round";
+        round.innerHTML = `
+          <div class="rhd">
+            <b>Ronda ${r+1} (4 partidos simultáneos)</b>
+            <span class="hint">Grupo A (2) + Grupo B (2)</span>
+          </div>
+          <div class="matches"></div>
+        `;
+
+        const matchesEl = round.querySelector(".matches");
+
+        const addMatch = (grpLabel, A, B, mIdx) => {
+          const k = scoreKey(`G${grpLabel}`, r+1, mIdx);
+          const saved = scores[k] || {a:"", b:""};
+
+          const match = document.createElement("div");
+          match.className = "match";
+          match.innerHTML = `
+            <div class="team">
+              <span>Grupo ${grpLabel} · Pareja ${A}</span>
+              <b>${teamName(A)}</b>
+            </div>
+            <div class="vs">vs</div>
+            <div class="team">
+              <span>Grupo ${grpLabel} · Pareja ${B}</span>
+              <b>${teamName(B)}</b>
+            </div>
+            <div class="score">
+              <input inputmode="numeric" type="number" min="0" step="1" placeholder="GF" value="${saved.a}" data-k="${k}" data-side="a" aria-label="Games pareja ${A}">
+              <input inputmode="numeric" type="number" min="0" step="1" placeholder="GF" value="${saved.b}" data-k="${k}" data-side="b" aria-label="Games pareja ${B}">
+            </div>
+          `;
+          matchesEl.appendChild(match);
+        };
+
+        // 4 partidos por ronda
+        addMatch("A", roundsA[r][0][0], roundsA[r][0][1], 1);
+        addMatch("A", roundsA[r][1][0], roundsA[r][1][1], 2);
+        addMatch("B", roundsB[r][0][0], roundsB[r][0][1], 1);
+        addMatch("B", roundsB[r][1][0], roundsB[r][1][1], 2);
+
+        groupsFixture.appendChild(round);
+      }
+
+      // bind inputs
+      groupsFixture.querySelectorAll('input[type="number"]').forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const scores = loadScores();
+          const k = e.target.dataset.k;
+          scores[k] = scores[k] || {a:"", b:""};
+          scores[k][e.target.dataset.side] = e.target.value === "" ? "" : String(Math.max(0, parseInt(e.target.value,10) || 0));
+          saveScores(scores);
+          recomputeAll();
+        });
+      });
+    }
+
+    // =========================
+    // Ranking por grupo
+    // =========================
+    function computeGroupStats(groupLabel, groupIds){
+      const scores = loadScores();
+      const stats = {};
+      groupIds.forEach(id => stats[id] = { id, name: teamName(id), pj:0, pg:0, pp:0, gf:0, gc:0, pts:0 });
+
+      const rounds = buildGroupRounds(groupIds);
+
+      rounds.forEach((matches, rIdx) => {
+        matches.forEach((pair, mIdx) => {
+          const [A,B] = pair;
+          const k = scoreKey(`G${groupLabel}`, rIdx+1, mIdx+1);
+          const s = scores[k];
+          if(!s) return;
+          const a = s.a === "" ? null : parseInt(s.a,10);
+          const b = s.b === "" ? null : parseInt(s.b,10);
+          if(a === null || b === null || Number.isNaN(a) || Number.isNaN(b)) return;
+
+          stats[A].pj++; stats[B].pj++;
+          stats[A].gf += a; stats[A].gc += b;
+          stats[B].gf += b; stats[B].gc += a;
+
+          if(a > b){
+            stats[A].pg++; stats[B].pp++;
+            stats[A].pts += 2;
+          }else if(b > a){
+            stats[B].pg++; stats[A].pp++;
+            stats[B].pts += 2;
+          }else{
+            stats[A].pts += 1;
+            stats[B].pts += 1;
+          }
+        });
+      });
+
+      const arr = Object.values(stats).map(x => ({...x, dg: x.gf - x.gc}));
+      arr.sort((x,y) =>
+        (y.pts - x.pts) ||
+        (y.dg - x.dg) ||
+        (y.gf - x.gf) ||
+        (x.id - y.id)
+      );
+      return arr;
+    }
+
+    function renderRanking(tbodyId, arr){
+      const body = document.getElementById(tbodyId);
+      body.innerHTML = "";
+      arr.forEach((t, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono"><b>${idx+1}</b></td>
+          <td>${t.name}</td>
+          <td class="mono">${t.pj}</td>
+          <td class="mono">${t.pg}</td>
+          <td class="mono">${t.pp}</td>
+          <td class="mono">${t.gf}</td>
+          <td class="mono">${t.gc}</td>
+          <td class="mono">${t.dg}</td>
+          <td class="mono"><b>${t.pts}</b></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    // =========================
+    // Playoffs (Semis + Final)
+    // =========================
+    function renderPlayoffs(rankA, rankB){
+      const scores = loadScores();
+
+      // Clasificados
+      const A1 = rankA[0]?.id, A2 = rankA[1]?.id;
+      const B1 = rankB[0]?.id, B2 = rankB[1]?.id;
+
+      // Semis: A1 vs B2, B1 vs A2
+      const semi1 = [A1, B2];
+      const semi2 = [B1, A2];
+
+      const card = document.createElement("div");
+      card.className = "round";
+      card.innerHTML = `
+        <div class="rhd">
+          <b>🏁 Eliminación</b>
+          <span class="hint">Semifinales → Final</span>
+        </div>
+        <div class="matches" id="koMatches"></div>
+      `;
+      playoffsEl.innerHTML = "";
+      playoffsEl.appendChild(card);
+
+      const koMatches = card.querySelector("#koMatches");
+
+      function addKoMatch(label, A, B, key){
+        const saved = scores[key] || {a:"", b:""};
+        const aName = A ? teamName(A) : "— (pendiente)";
+        const bName = B ? teamName(B) : "— (pendiente)";
+
+        const m = document.createElement("div");
+        m.className = "match";
+        m.innerHTML = `
+          <div class="team">
+            <span>${label}</span>
+            <b>${aName}</b>
+          </div>
+          <div class="vs">vs</div>
+          <div class="team">
+            <span>${label}</span>
+            <b>${bName}</b>
+          </div>
+          <div class="score">
+            <input inputmode="numeric" type="number" min="0" step="1" placeholder="GF" value="${saved.a}" data-k="${key}" data-side="a">
+            <input inputmode="numeric" type="number" min="0" step="1" placeholder="GF" value="${saved.b}" data-k="${key}" data-side="b">
+          </div>
+        `;
+        koMatches.appendChild(m);
+      }
+
+      addKoMatch("Semifinal 1 (A1 vs B2)", semi1[0], semi1[1], "KO_SF1");
+      addKoMatch("Semifinal 2 (B1 vs A2)", semi2[0], semi2[1], "KO_SF2");
+
+      // Determinar finalistas
+      const w1 = winnerFrom("KO_SF1", semi1[0], semi1[1]);
+      const w2 = winnerFrom("KO_SF2", semi2[0], semi2[1]);
+      addKoMatch("FINAL (Ganadores)", w1, w2, "KO_F");
+
+      // bind inputs
+      playoffsEl.querySelectorAll('input[type="number"]').forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const scores = loadScores();
+          const k = e.target.dataset.k;
+          scores[k] = scores[k] || {a:"", b:""};
+          scores[k][e.target.dataset.side] = e.target.value === "" ? "" : String(Math.max(0, parseInt(e.target.value,10) || 0));
+          saveScores(scores);
+          recomputeAll();
+        });
+      });
+    }
+
+    function winnerFrom(key, A, B){
+      if(!A || !B) return null;
+      const s = loadScores()[key];
+      if(!s) return null;
+      const a = s.a === "" ? null : parseInt(s.a,10);
+      const b = s.b === "" ? null : parseInt(s.b,10);
+      if(a===null || b===null || Number.isNaN(a) || Number.isNaN(b)) return null;
+      if(a===b) return null; // no winner if tie
+      return a>b ? A : B;
+    }
+
+    // =========================
+    // KPIs + recompute
+    // =========================
+    function recomputeAll(){
+      const rankA = computeGroupStats("A", GROUPS.A);
+      const rankB = computeGroupStats("B", GROUPS.B);
+      renderRanking("rankA", rankA);
+      renderRanking("rankB", rankB);
+      renderPlayoffs(rankA, rankB);
+
+      // KPIs
+      const scores = loadScores();
+      let played = 0;
+      Object.values(scores).forEach(s => {
+        const a = s?.a === "" ? null : parseInt(s?.a,10);
+        const b = s?.b === "" ? null : parseInt(s?.b,10);
+        if(a!==null && b!==null && !Number.isNaN(a) && !Number.isNaN(b)) played++;
+      });
+      document.getElementById("playedKpi").textContent = played;
+
+      // líder general aproximado (PTS+DG sumado por grupo solo)
+      const all = [...rankA, ...rankB].map(t => ({...t, group: GROUPS.A.includes(t.id) ? "A" : "B"}));
+      all.sort((x,y) =>
+        (y.pts - x.pts) ||
+        (y.dg - x.dg) ||
+        (y.gf - x.gf) ||
+        (x.id - y.id)
+      );
+      document.getElementById("leaderKpi").textContent = all[0]?.name ? all[0].name.split(" – ")[0] : "—";
+    }
+
+    // =========================
+    // Rehacer grupos (aleatorio)
+    // =========================
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+    document.getElementById("reshuffle").addEventListener("click", () => {
+      const ids = shuffle(TEAMS.map(t=>t.id));
+      GROUPS = {A: ids.slice(0,4), B: ids.slice(4,8)};
+      saveGroups(GROUPS);
+      renderAllUI();
+    });
+
+    // =========================
+    // Borrar todo
+    // =========================
+    document.getElementById("clearAll").addEventListener("click", () => {
+      if(confirm("¿Seguro que quieres borrar TODOS los resultados y reiniciar todo?")){
+        localStorage.removeItem(SCORE_KEY);
+        localStorage.removeItem(TIMER_KEY);
+        localStorage.removeItem(STAGE_KEY);
+        // no borro grupos por si quieres mantenerlos; si quieres, descomenta:
+        // localStorage.removeItem(GROUP_KEY);
+        remaining = TOTAL;
+        stageIndex = 0;
+        saveStage();
+        renderTimer();
+        pauseTimer();
+        renderAllUI();
+      }
+    });
+
+    // =========================
+    // Timer (25:00) con etapas
+    // =========================
+    const TOTAL = 25 * 60;
+    const TIMER_KEY = "plc_grupos_elim_timer_v1";
+    const STAGE_KEY = "plc_grupos_elim_stage_v1";
+
+    const STAGES = [
+      { label:"Grupos · Ronda 1 / 3" },
+      { label:"Grupos · Ronda 2 / 3" },
+      { label:"Grupos · Ronda 3 / 3" },
+      { label:"Semifinales" },
+      { label:"Final" },
+    ];
+
+    let remaining = TOTAL;
+    let running = false;
+    let tHandle = null;
+    let stageIndex = 0;
+
+    function loadStage(){
+      try{
+        const saved = JSON.parse(localStorage.getItem(TIMER_KEY));
+        if(saved && typeof saved.remaining === "number"){
+          remaining = Math.max(0, Math.min(TOTAL, saved.remaining));
+        }
+      }catch(e){}
+      const si = parseInt(localStorage.getItem(STAGE_KEY) || "0", 10);
+      stageIndex = Number.isFinite(si) ? Math.max(0, Math.min(STAGES.length-1, si)) : 0;
+      document.getElementById("roundLabel").textContent = STAGES[stageIndex].label;
+    }
+    function saveTimer(){ localStorage.setItem(TIMER_KEY, JSON.stringify({remaining})); }
+    function saveStage(){ localStorage.setItem(STAGE_KEY, String(stageIndex)); }
+
+    function fmt(sec){
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+    }
+    function renderTimer(){
+      document.getElementById("time").textContent = fmt(remaining);
+      const pct = ((TOTAL - remaining) / TOTAL) * 100;
+      document.getElementById("bar").style.width = pct.toFixed(2) + "%";
+      document.getElementById("roundLabel").textContent = STAGES[stageIndex].label;
+    }
+
+    function tick(){
+      if(!running) return;
+      remaining = Math.max(0, remaining - 1);
+      saveTimer();
+      renderTimer();
+      if(remaining === 0){
+        pauseTimer();
+        try{
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.connect(g); g.connect(ctx.destination);
+          o.type = "sine"; o.frequency.value = 880;
+          g.gain.value = 0.08;
+          o.start();
+          setTimeout(()=>{ o.stop(); ctx.close(); }, 550);
+        }catch(e){}
+        alert("⏱️ ¡Tiempo! (25:00)");
+      }
+    }
+    function startTimer(){
+      if(running) return;
+      running = true;
+      document.getElementById("startPause").textContent = "⏸ Pausar";
+      tHandle = setInterval(tick, 1000);
+    }
+    function pauseTimer(){
+      running = false;
+      document.getElementById("startPause").textContent = "▶ Iniciar";
+      if(tHandle) clearInterval(tHandle);
+      tHandle = null;
+    }
+    function resetTimer(){
+      pauseTimer();
+      remaining = TOTAL;
+      saveTimer();
+      renderTimer();
+    }
+    function nextStage(){
+      stageIndex = (stageIndex + 1) % STAGES.length;
+      saveStage();
+      resetTimer();
+
+      // scroll helper
+      if(stageIndex <= 2){
+        const el = document.querySelectorAll("#groupsFixture .round")[stageIndex];
+        if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      }else{
+        const el = document.getElementById("playoffs");
+        if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    }
+
+    document.getElementById("startPause").addEventListener("click", () => running ? pauseTimer() : startTimer());
+    document.getElementById("reset").addEventListener("click", resetTimer);
+    document.getElementById("nextStage").addEventListener("click", nextStage);
+
+    // =========================
+    // Render all
+    // =========================
+    function renderAllUI(){
+      renderGroupLists();
+      renderGroupFixture();
+      recomputeAll();
+    }
+
+    // init
+    loadStage();
+    renderTimer();
+    renderAllUI();
+  </script>
+</body>
+</html>
